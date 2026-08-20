@@ -105,6 +105,20 @@ class History:
         logger.info("Generating results report for %d bouts", len(self.bouts))
         for bout in self.bouts:
             predicted_winner = bout.predicted_winner(lower_threshold, upper_threshold)
+            actual_winner = bout.actual_winner()
+
+            actual_competitor = None
+            if actual_winner == "a":
+                actual_competitor = bout.a.lower() if isinstance(bout.a, str) else bout.a
+            elif actual_winner == "b":
+                actual_competitor = bout.b.lower() if isinstance(bout.b, str) else bout.b
+
+            if isinstance(bout.outcome, str):
+                is_actual_draw = bout.outcome.lower() in ["draw", "tie", "tied", "0.5", "d", "equal", "eq"]
+            else:
+                is_actual_draw = isinstance(bout.outcome, (int, float)) and bout.outcome == 0.5
+
+            correct = is_actual_draw if predicted_winner is None else predicted_winner == actual_competitor
             report.append(
                 {
                     "predicted_winner": predicted_winner,
@@ -114,8 +128,8 @@ class History:
                     "predicted_winnder": predicted_winner,
                     "predicted_loser": bout.predicted_loser(lower_threshold, upper_threshold),
                     "probability": bout.predicted_outcome * 100,
-                    "actual_winner": bout.actual_winner(),
-                    "correct": predicted_winner == bout.actual_winner(),
+                    "actual_winner": actual_winner,
+                    "correct": correct,
                 }
             )
         return report
